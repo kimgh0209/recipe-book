@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<title>우리집 레시피북</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--main:#e8590c;--main-d:#c24a0a;--bg:#fff8f0;--card:#fff;--ink:#2b2118;--sub:#8a7a6c;--line:#f0e4d6;--chip:#fdebd8;--ok:#2f9e44;--star:#f59f00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--main)}
+textarea{resize:vertical;min-height:80px}
+header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header h1{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+header .sub{font-size:12px;opacity:.85;margin-top:2px}
+.wrap{padding:12px 14px;max-width:640px;margin:0 auto}
+.search{position:relative}
+.search input{padding-left:38px;border-radius:24px}
+.search span{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.6}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:14px}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.row select{flex:1}
+.btn{border:none;border-radius:12px;padding:11px 16px;background:var(--main);color:#fff;font-weight:700}
+.btn.ghost{background:var(--chip);color:var(--main-d)}
+.btn.danger{background:#fff0f0;color:#c92a2a}
+.btn.block{width:100%}
+.card{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:10px;margin:10px 0;box-shadow:0 1px 4px rgba(120,70,20,.08);cursor:pointer}
+.thumb{flex:none;width:92px;height:92px;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;position:relative}
+.thumb .src{position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 6px}
+.cbody{flex:1;min-width:0}
+.ctitle{font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--sub);margin-top:4px}
+.stars{color:var(--star);letter-spacing:1px}
+.stars .off{color:#e0d3c4}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;background:var(--chip);color:var(--main-d);padding:2px 8px;border-radius:10px}
+.badge{font-size:12px;border-radius:10px;padding:2px 8px;background:#e7f5ea;color:var(--ok);margin-left:4px}
+.badge.want{background:#e8f0ff;color:#3b5bdb}
+.fav{margin-left:auto;font-size:20px;background:none;border:none;padding:0 2px}
+.empty{text-align:center;color:var(--sub);padding:48px 16px;line-height:1.7}
+.empty b{font-size:40px;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;padding:10px 0 8px;font-size:12px;color:var(--sub)}
+nav button .ic{display:block;font-size:22px}
+nav button.on{color:var(--main);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;border:none;background:var(--main);color:#fff;font-size:30px;box-shadow:0 4px 12px rgba(232,89,12,.45)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:none;font-size:24px;color:var(--sub)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:var(--sub)}
+.star-in{display:flex;gap:4px;font-size:34px}
+.star-in button{background:none;border:none;padding:0 2px;color:#e0d3c4;line-height:1}
+.star-in button.on{color:var(--star)}
+.hint{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5}
+.log{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;border-left:4px solid var(--main)}
+.log .d{font-size:13px;color:var(--sub);display:flex;justify-content:space-between}
+.log .n{margin-top:4px;white-space:pre-wrap}
+.section{background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.section h3{margin:0 0 8px;font-size:15px}
+.month{font-weight:700;color:var(--main-d);margin:18px 2px 4px}
+.tl{display:flex;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.tl .day{flex:none;width:44px;text-align:center;line-height:1.2}
+.tl .day b{font-size:20px;display:block}
+.tl .day small{color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2118;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;font-size:14px;max-width:88%}
+.sugg{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pickbox{background:linear-gradient(135deg,#fff3e0,#ffe3c4);border-radius:16px;padding:14px;margin:10px 0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>🍳 우리집 레시피북</span><span id="count" style="font-size:13px;font-weight:400"></span></h1>
+  <div class="sub" id="subtitle">보고 따라한 영상, 맛까지 기록해요</div>
+</header>
+<div class="wrap" id="view"></div>
+<button class="fab" id="fab" aria-label="레시피 추가">＋</button>
+<nav>
+  <button data-tab="list" class="on"><span class="ic">📖</span>레시피</button>
+  <button data-tab="log"><span class="ic">🗓️</span>요리 기록</button>
+  <button data-tab="set"><span class="ic">⚙️</span>설정</button>
+</nav>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ========== 데이터 ========== */
+const KEY = 'recipebook.v1';
+let db = load();
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.recipes)) return d; }catch(e){} return {recipes:[]}; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (s, r=document) => r.querySelector(s);
+const SUGGEST_TAGS = ['한식','양식','중식','일식','국·찌개','반찬','볶음','구이','면','밥','간식','디저트','아이와 함께','손님상','10분요리','다이어트'];
+
+/* ========== 링크 처리 ========== */
+const URL_RE = /https?:\/\/[^\s<>"']+/i;
+function extractUrl(text){ const m = String(text||'').match(URL_RE); return m ? m[0].replace(/[)\].,]+$/,'') : ''; }
+function cleanUrl(u){
+  try{
+    const x = new URL(u);
+    ['igsh','igshid','utm_source','utm_medium','utm_campaign','utm_content','utm_term','si','feature','fbclid'].forEach(k => x.searchParams.delete(k));
+    return x.toString().replace(/\?$/,'');
+  }catch(e){ return u; }
+}
+function ytId(u){
+  try{
+    const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./,'');
+    if(h === 'youtu.be') return x.pathname.slice(1).split('/')[0];
+    if(h.endsWith('youtube.com')){
+      if(x.searchParams.get('v')) return x.searchParams.get('v');
+      const m = x.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/); if(m) return m[2];
+    }
+  }catch(e){} return '';
+}
+function platform(u){
+  const s = String(u).toLowerCase();
+  if(s.includes('instagram.com')) return {k:'insta', n:'인스타', bg:'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', ic:'📷'};
+  if(s.includes('youtube.com') || s.includes('youtu.be')) return {k:'yt', n:'유튜브', bg:'linear-gradient(135deg,#ff4d4d,#c92a2a)', ic:'▶️'};
+  if(s.includes('tiktok.com')) return {k:'tt', n:'틱톡', bg:'linear-gradient(135deg,#222,#25f4ee)', ic:'🎵'};
+  if(s.includes('naver.com')) return {k:'nv', n:'네이버', bg:'linear-gradient(135deg,#2db400,#1a7a00)', ic:'N'};
+  if(s.includes('10000recipe')) return {k:'mg', n:'만개의레시피', bg:'linear-gradient(135deg,#ffa94d,#e8590c)', ic:'🥘'};
+  if(!s) return {k:'none', n:'직접입력', bg:'linear-gradient(135deg,#adb5bd,#868e96)', ic:'📝'};
+  return {k:'web', n:'웹', bg:'linear-gradient(135deg,#4dabf7,#1c7ed6)', ic:'🌐'};
+}
+function thumbOf(r){ const id = ytId(r.url); return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : ''; }
+
+/* ========== 계산 ========== */
+const rated = r => r.logs.filter(l => l.rating > 0);
+const avg = r => { const a = rated(r); return a.length ? a.reduce((s,l)=>s+l.rating,0)/a.length : 0; };
+const lastDate = r => r.logs.length ? r.logs.map(l=>l.date).sort().pop() : '';
+const stars = (n, big) => { const f = Math.round(n); return `<span class="stars">${'★'.repeat(f)}<span class="off">${'★'.repeat(5-f)}</span></span>`; };
+function fmtDate(d){ if(!d) return ''; const [y,m,dd] = d.split('-'); const w = '일월화수목금토'[new Date(+y,m-1,+dd).getDay()]; return `${+m}/${+dd}(${w})`; }
+function daysAgo(d){ if(!d) return ''; const n = Math.round((new Date(today()) - new Date(d)) / 864e5); return n===0?'오늘':n===1?'어제':n<30?n+'일 전':n<365?Math.floor(n/30)+'달 전':Math.floor(n/365)+'년 전'; }
+const allTags = () => { const c = {}; db.recipes.forEach(r => r.tags.forEach(t => c[t] = (c[t]||0)+1)); return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>e[0]); };
+
+/* ========== 화면 상태 ========== */
+let tab = 'list';
+let f = {q:'', status:'all', tag:'', sort:'recent'};
+
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2200); }
+
+function render(){
+  $('#count').textContent = db.recipes.length ? `${db.recipes.length}개 저장` : '';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#fab').style.display = tab === 'set' ? 'none' : '';
+  if(tab === 'list') renderList(); else if(tab === 'log') renderLog(); else renderSettings();
+}
+
+/* ----- 레시피 목록 ----- */
+function filtered(){
+  let a = db.recipes.slice();
+  const q = f.q.trim().toLowerCase();
+  if(q) a = a.filter(r => (r.title+' '+r.memo+' '+r.tags.join(' ')+' '+r.logs.map(l=>l.note).join(' ')).toLowerCase().includes(q));
+  if(f.status === 'fav') a = a.filter(r => r.fav);
+  else if(f.status === 'want') a = a.filter(r => !r.logs.length);
+  else if(f.status === 'done') a = a.filter(r => r.logs.length);
+  else if(f.status === 'good') a = a.filter(r => avg(r) >= 4);
+  if(f.tag) a = a.filter(r => r.tags.includes(f.tag));
+  const s = {
+    recent: (x,y) => y.createdAt - x.createdAt,
+    cooked: (x,y) => (lastDate(y)||'').localeCompare(lastDate(x)||'') ,
+    rating: (x,y) => avg(y) - avg(x) || y.logs.length - x.logs.length,
+    count:  (x,y) => y.logs.length - x.logs.length,
+    name:   (x,y) => x.title.localeCompare(y.title,'ko')
+  }[f.sort];
+  return a.sort(s);
+}
+function cardHtml(r){
+  const p = platform(r.url), th = thumbOf(r), a = avg(r), ld = lastDate(r);
+  return `<div class="card" data-id="${r.id}">
+    <div class="thumb" style="background-image:${th?`url(${th})`:p.bg}">${th?'':p.ic}<span class="src">${p.n}</span></div>
+    <div class="cbody">
+      <div style="display:flex;align-items:flex-start;gap:4px"><div class="ctitle">${esc(r.title||'(제목 없음)')}</div>
+      <button class="fav" data-fav="${r.id}">${r.fav?'❤️':'🤍'}</button></div>
+      <div class="meta">${a?stars(a)+' '+a.toFixed(1):'<span>아직 평가 전</span>'}${r.logs.length?`<span class="badge">${r.logs.length}번 해먹음</span>`:'<span class="badge want">해먹을 것</span>'}</div>
+      ${ld?`<div class="meta">마지막 ${fmtDate(ld)} · ${daysAgo(ld)}</div>`:''}
+      ${r.tags.length?`<div class="tags">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+    </div></div>`;
+}
+function renderList(){
+  const tags = allTags(), list = filtered();
+  const st = [['all','전체'],['fav','❤️ 즐겨찾기'],['good','⭐ 맛있었음'],['done','해먹음'],['want','해먹을 것']];
+  $('#view').innerHTML = `
+  <div class="search"><span>🔍</span><input id="q" type="search" placeholder="요리 이름, 재료, 메모 검색" value="${esc(f.q)}"></div>
+  <div class="chips">${st.map(([k,n])=>`<button class="chip ${f.status===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>
+  ${tags.length?`<div class="chips" style="padding-top:0">${tags.map(t=>`<button class="chip ${f.tag===t?'on':''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
+  <div class="row">
+    <select id="sort">
+      <option value="recent">정렬: 최근 저장순</option>
+      <option value="cooked">정렬: 최근 해먹은순</option>
+      <option value="rating">정렬: 별점 높은순</option>
+      <option value="count">정렬: 자주 해먹은순</option>
+      <option value="name">정렬: 이름순</option>
+    </select>
+    <button class="btn ghost" id="rand">🎲 오늘 뭐 해먹지?</button>
+  </div>
+  <div id="list">${list.length ? list.map(cardHtml).join('') : (db.recipes.length ? `<div class="empty"><b>🔎</b>조건에 맞는 레시피가 없어요</div>` : `<div class="empty"><b>🍳</b>아직 저장한 레시피가 없어요<br>인스타·유튜브에서 <b style="display:inline;font-size:inherit">링크 복사</b> 후<br>아래 ＋ 버튼을 눌러보세요</div>`)}</div>`;
+  $('#sort').value = f.sort;
+  $('#q').oninput = e => { f.q = e.target.value; const pos = e.target.selectionStart; renderList(); const q = $('#q'); q.focus(); q.setSelectionRange(pos,pos); };
+  $('#sort').onchange = e => { f.sort = e.target.value; renderList(); };
+  $('#rand').onclick = randomPick;
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { f.status = b.dataset.st; renderList(); });
+  document.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { f.tag = f.tag === b.dataset.tag ? '' : b.dataset.tag; renderList(); });
+  document.querySelectorAll('.card').forEach(c => c.onclick = e => {
+    const fv = e.target.closest('[data-fav]');
+    if(fv){ const r = get(fv.dataset.fav); r.fav = !r.fav; save(); renderList(); return; }
+    openDetail(c.dataset.id);
+  });
+}
+function get(id){ return db.recipes.find(r => r.id === id); }
+
+/* ----- 오늘 뭐 해먹지 ----- */
+function randomPick(){
+  const pool = db.recipes.filter(r => avg(r) >= 4 || !r.logs.length);
+  const pool2 = pool.length ? pool : db.recipes;
+  if(!pool2.length){ toast('먼저 레시피를 저장해보세요'); return; }
+  const pick = () => pool2[Math.floor(Math.random()*pool2.length)];
+  const show = () => {
+    const r = pick(), a = avg(r), ld = lastDate(r);
+    $('#modal').innerHTML = `<div class="mask"><div class="sheet">
+      <h2>🎲 오늘은 이거 어때요? <button class="x" data-close>×</button></h2>
+      <div class="pickbox"><div style="font-size:19px;font-weight:700;margin-bottom:6px">${esc(r.title)}</div>
+      <div class="meta">${a?stars(a)+' '+a.toFixed(1)+' · ':''}${r.logs.length?`${r.logs.length}번 해먹음${ld?' · 마지막 '+daysAgo(ld):''}`:'아직 안 해본 레시피'}</div></div>
+      <div class="row"><button class="btn ghost" id="again" style="flex:1">다른 거 추천</button><button class="btn" id="go" style="flex:1">자세히 보기</button></div>
+      <div class="hint">맛있었던(★4 이상) 레시피와 아직 안 해본 레시피 중에서 골라요.</div></div></div>`;
+    bindClose(); $('#again').onclick = show; $('#go').onclick = () => openDetail(r.id);
+  };
+  show();
+}
+
+/* ----- 요리 기록(타임라인) ----- */
+function renderLog(){
+  const items = [];
+  db.recipes.forEach(r => r.logs.forEach(l => items.push({r, l})));
+  items.sort((a,b) => b.l.date.localeCompare(a.l.date) || b.l.id?.localeCompare?.(a.l.id||'') );
+  if(!items.length){ $('#view').innerHTML = `<div class="empty"><b>🗓️</b>아직 요리 기록이 없어요<br>레시피를 열고 <b style="display:inline;font-size:inherit">"오늘 해먹었어요"</b>를 눌러<br>그날의 맛을 남겨보세요</div>`; return; }
+  const bestMonth = {};
+  let html = '', cur = '';
+  items.forEach(({r,l}) => {
+    const m = l.date.slice(0,7);
+    if(m !== cur){ cur = m; const n = items.filter(x=>x.l.date.startsWith(m)).length; html += `<div class="month">${m.slice(0,4)}년 ${+m.slice(5)}월 · ${n}번 요리</div>`; }
+    const [,mm,dd] = l.date.split('-');
+    html += `<div class="tl" data-id="${r.id}"><div class="day"><b>${+dd}</b><small>${'일월화수목금토'[new Date(l.date).getDay()]}</small></div>
+      <div style="flex:1;min-width:0"><div class="ctitle">${esc(r.title)}</div>
+      <div class="meta">${l.rating?stars(l.rating):''} ${platform(r.url).n}</div>
+      ${l.note?`<div style="margin-top:4px;font-size:14px;white-space:pre-wrap">${esc(l.note)}</div>`:''}</div></div>`;
+  });
+  $('#view').innerHTML = html;
+  document.querySelectorAll('.tl').forEach(t => t.onclick = () => openDetail(t.dataset.id));
+}
+
+/* ----- 설정 / 백업 ----- */
+function renderSettings(){
+  const total = db.recipes.reduce((s,r)=>s+r.logs.length,0);
+  const top = db.recipes.filter(r=>r.logs.length).sort((a,b)=>b.logs.length-a.logs.length)[0];
+  $('#view').innerHTML = `
+  <div class="section"><h3>📊 우리집 요리 통계</h3>
+    <div class="meta" style="font-size:15px;line-height:1.8">저장한 레시피 <b>${db.recipes.length}</b>개<br>요리한 횟수 <b>${total}</b>번<br>${top?`가장 자주 해먹은 요리: <b>${esc(top.title)}</b> (${top.logs.length}번)`:''}</div></div>
+  <div class="section"><h3>💾 백업 / 복원</h3>
+    <div class="hint" style="margin:0 0 10px">기록은 이 휴대폰 안에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우면 사라지니, 가끔 백업 파일을 받아두세요.</div>
+    <button class="btn block" id="exp">백업 파일 저장하기</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost block" id="imp">백업 파일에서 불러오기</button>
+    <input type="file" id="file" accept=".json,application/json" hidden></div>
+  <div class="section"><h3>📲 공유 메뉴에서 바로 저장하기 (안드로이드)</h3>
+    <div class="hint" style="font-size:13px">① 크롬에서 이 앱을 열고 메뉴 → <b>홈 화면에 추가(앱 설치)</b><br>② 인스타·유튜브에서 <b>공유 → 레시피북</b>을 고르면 링크가 자동으로 채워져요.<br>아이폰은 공유 메뉴 연동이 안 돼서, <b>링크 복사 → 앱의 ＋ → 붙여넣기</b> 순서로 사용해요. (사파리 → 공유 → 홈 화면에 추가)</div></div>
+  <div class="section"><h3>🗑️ 전체 삭제</h3><button class="btn danger block" id="wipe">모든 데이터 지우기</button></div>`;
+  $('#exp').onclick = exportData;
+  $('#imp').onclick = () => $('#file').click();
+  $('#file').onchange = importData;
+  $('#wipe').onclick = () => { if(confirm('저장한 모든 레시피와 기록이 삭제돼요. 정말 지울까요?') && confirm('되돌릴 수 없어요. 마지막 확인!')){ db = {recipes:[]}; save(); render(); toast('모두 삭제했어요'); } };
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `레시피북-백업-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  localStorage.setItem('recipebook.lastBackup', today()); toast('백업 파일을 저장했어요');
+}
+function importData(e){
+  const file = e.target.files[0]; if(!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d || !Array.isArray(d.recipes)) throw 0;
+      const ids = new Set(db.recipes.map(r=>r.id)); let add = 0;
+      d.recipes.forEach(r => { if(!ids.has(r.id)){ r.logs = r.logs||[]; r.tags = r.tags||[]; db.recipes.push(r); add++; } });
+      save(); render(); toast(`${add}개를 불러왔어요 (이미 있는 건 건너뜀)`);
+    }catch(err){ alert('올바른 백업 파일이 아니에요.'); }
+  };
+  rd.readAsText(file);
+}
+
+/* ========== 모달 공통 ========== */
+function bindClose(){ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); const m = $('.mask'); if(m) m.onclick = e => { if(e.target === m) closeModal(); }; }
+function closeModal(){ $('#modal').innerHTML = ''; render(); }
+
+/* ----- 추가/수정 ----- */
+function openForm(id, pre){
+  const r = id ? get(id) : null;
+  const d = r ? {...r, tags:[...r.tags]} : {url:'', title:'', memo:'', tags:[], fav:false, ...(pre||{})};
+  $('#modal').innerHTML = `<div class="mask"><div class="sheet">
+    <h2>${r?'레시피 수정':'새 레시피 저장'} <button class="x" data-close>×</button></h2>
+    <label>영상/글 링크</label>
+    <div class="row" style="margin:0"><input id="url" inputmode="url" placeholder="https://..." value="${esc(d.url)}"><button class="btn ghost" id="paste" style="flex:none">📋 붙여넣기</button></div>
+    <div class="hint" id="purl">인스타·유튜브 앱에서 공유 → <b>링크 복사</b> 후 붙여넣기</div>
+    <label>요리 이름</label>
+    <input id="title" placeholder="예: 백종원 김치볶음밥" value="${esc(d.title)}">
+    <label>분류 태그</label>
+    <input id="tags" placeholder="쉼표로 구분 (예: 한식, 반찬)" value="${esc(d.tags.join(', '))}">
+    <div class="sugg" id="sugg"></div>
+    <label>메모 (재료·팁·바꿀 점)</label>
+    <textarea id="memo" placeholder="예: 간장 반 스푼만, 불은 중약불">${esc(d.memo)}</textarea>
+    <div style="height:14px"></div>
+    <button class="btn block" id="save">저장</button>
+  </div></div>`;
+  bindClose();
+  const sg = [...new Set([...allTags(), ...SUGGEST_TAGS])].slice(0,16);
+  const drawSugg = () => {
+    const cur = $('#tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    $('#sugg').innerHTML = sg.map(t=>`<button type="button" class="chip ${cur.includes(t)?'on':''}" data-t="${esc(t)}" style="padding:3px 10px;font-size:13px">${esc(t)}</button>`).join('');
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+      let c = $('#tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+      c = c.includes(b.dataset.t) ? c.filter(x=>x!==b.dataset.t) : [...c, b.dataset.t];
+      $('#tags').value = c.join(', '); drawSugg();
+    });
+  };
+  drawSugg(); $('#tags').oninput = drawSugg;
+  const onUrl = async () => {
+    let u = $('#url').value.trim(); const e = extractUrl(u); if(e && e !== u){ u = e; }
+    if(u){ u = cleanUrl(u); $('#url').value = u; const p = platform(u); $('#purl').innerHTML = `${p.ic} ${p.n} 링크로 인식했어요`;
+    }
+  };
+  $('#url').onchange = onUrl;
+  $('#paste').onclick = async () => {
+    try{ const t = await navigator.clipboard.readText(); const u = extractUrl(t) || t; if(!u){ toast('복사된 내용이 없어요'); return; } $('#url').value = u; onUrl(); }
+    catch(e){ toast('붙여넣기가 막혔어요. 입력칸을 길게 눌러 붙여넣어 주세요'); $('#url').focus(); }
+  };
+  if(!r && !d.url){ // 열자마자 클립보드에 링크가 있으면 자동으로 채움 (허용된 경우에만)
+    navigator.clipboard?.readText?.().then(t => { const u = extractUrl(t); if(u && !$('#url').value && /instagram|youtu|tiktok|naver|10000recipe|recipe/i.test(u)){ $('#url').value = u; onUrl(); toast('복사한 링크를 자동으로 넣었어요'); } }).catch(()=>{});
+  } else if(d.url) onUrl();
+  $('#save').onclick = () => {
+    const url = cleanUrl(extractUrl($('#url').value) || $('#url').value.trim());
+    const title = $('#title').value.trim();
+    if(!url && !title){ toast('링크나 요리 이름을 적어주세요'); return; }
+    const dup = url && db.recipes.find(x => x.url === url && x.id !== (r&&r.id));
+    if(dup && !confirm(`이미 저장된 링크예요: "${dup.title}"\n그래도 새로 저장할까요?`)){ openDetail(dup.id); return; }
+    const tags = $('#tags').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean);
+    if(r){ Object.assign(r, {url, title: title||'(제목 없음)', tags, memo: $('#memo').value.trim()}); save(); toast('수정했어요'); openDetail(r.id); }
+    else{ const n = {id:uid(), url, title: title||'(제목 없음)', tags, memo: $('#memo').value.trim(), fav:false, logs:[], createdAt:Date.now()}; db.recipes.unshift(n); save(); toast('저장했어요 🍳'); tab='list'; openDetail(n.id); }
+  };
+}
+
+/* ----- 상세 ----- */
+function openDetail(id){
+  const r = get(id); if(!r){ closeModal(); return; }
+  const p = platform(r.url), a = avg(r), th = thumbOf(r);
+  const logs = r.logs.slice().sort((x,y)=>y.date.localeCompare(x.date));
+  $('#modal').innerHTML = `<div class="mask"><div class="sheet">
+    <h2><span>${r.fav?'❤️ ':''}${esc(r.title)}</span><button class="x" data-close>×</button></h2>
+    ${th?`<div class="thumb" style="width:100%;height:170px;background-image:url(${th});margin-bottom:10px"></div>`:''}
+    <div class="meta" style="margin:0 0 8px">${a?stars(a)+' 평균 '+a.toFixed(1)+' · ':''}${r.logs.length?r.logs.length+'번 해먹음':'아직 안 해봤어요'} · ${p.ic} ${p.n}</div>
+    ${r.tags.length?`<div class="tags" style="margin:0 0 10px">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+    ${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:none"><button class="btn block" style="background:#2b2118">▶ 원본 영상/글 열기 (${p.n})</button></a><div style="height:8px"></div>`:''}
+    <button class="btn block" id="cooked">🍽️ 오늘 해먹었어요 (기록 남기기)</button>
+    ${r.memo?`<div class="section"><h3>📝 메모</h3><div style="white-space:pre-wrap">${esc(r.memo)}</div></div>`:''}
+    <div class="section"><h3>🗓️ 해먹은 기록 ${logs.length?`(${logs.length})`:''}</h3>
+      ${logs.length ? logs.map(l=>`<div class="log"><div class="d"><span>${l.date.replace(/-/g,'.')} (${daysAgo(l.date)})</span><span>${l.rating?stars(l.rating):''} <button class="x" style="font-size:16px" data-edit="${l.id}">✏️</button></span></div>${l.note?`<div class="n">${esc(l.note)}</div>`:''}</div>`).join('') : '<div class="hint">아직 기록이 없어요. 요리하고 나면 맛 평가와 메모를 남겨보세요!</div>'}
+    </div>
+    <div class="row"><button class="btn ghost" id="fav" style="flex:1">${r.fav?'💔 즐겨찾기 해제':'❤️ 즐겨찾기'}</button><button class="btn ghost" id="edit" style="flex:1">✏️ 수정</button></div>
+    <div class="row"><button class="btn ghost" id="share" style="flex:1">📤 링크 공유</button><button class="btn danger" id="del" style="flex:1">🗑️ 삭제</button></div>
+  </div></div>`;
+  bindClose();
+  $('#cooked').onclick = () => openLogForm(id);
+  $('#fav').onclick = () => { r.fav = !r.fav; save(); openDetail(id); };
+  $('#edit').onclick = () => openForm(id);
+  $('#del').onclick = () => { if(confirm(`"${r.title}" 레시피와 기록을 삭제할까요?`)){ db.recipes = db.recipes.filter(x=>x.id!==id); save(); toast('삭제했어요'); closeModal(); } };
+  $('#share').onclick = async () => {
+    const text = `${r.title}${r.memo?'\n'+r.memo:''}\n${r.url}`;
+    try{ if(navigator.share) await navigator.share({title:r.title, text}); else { await navigator.clipboard.writeText(text); toast('복사했어요'); } }catch(e){}
+  };
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openLogForm(id, b.dataset.edit));
+}
+
+/* ----- 요리 기록 입력 ----- */
+function openLogForm(id, logId){
+  const r = get(id), ex = logId ? r.logs.find(l=>l.id===logId) : null;
+  let rating = ex ? ex.rating : 0;
+  $('#modal').innerHTML = `<div class="mask"><div class="sheet">
+    <h2>${ex?'기록 수정':'오늘 해먹었어요'} <button class="x" data-close>×</button></h2>
+    <div class="meta" style="margin:0 0 6px">${esc(r.title)}</div>
+    <label>날짜</label><input type="date" id="date" value="${ex?ex.date:today()}">
+    <label>맛은 어땠어요?</label>
+    <div class="star-in" id="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=rating?'on':''}">★</button>`).join('')}</div>
+    <div class="hint" id="shint"></div>
+    <label>이번에 어땠는지 메모</label>
+    <textarea id="note" placeholder="예: 간이 딱 맞았음 / 조금 짰어요, 다음엔 소금 줄이기 / 아이들이 잘 먹음">${esc(ex?ex.note:'')}</textarea>
+    <div style="height:14px"></div>
+    <button class="btn block" id="ok">저장</button>
+    ${ex?'<div style="height:8px"></div><button class="btn danger block" id="rm">이 기록 삭제</button>':''}
+  </div></div>`;
+  bindClose();
+  const words = ['', '별로였어요 😅', '아쉬웠어요', '보통이에요', '맛있었어요 😋', '대성공! 또 해먹자 🎉'];
+  const paint = () => { document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.n <= rating)); $('#shint').textContent = words[rating]; };
+  paint();
+  document.querySelectorAll('#stars button').forEach(b => b.onclick = () => { rating = (+b.dataset.n === rating) ? 0 : +b.dataset.n; paint(); });
+  $('#ok').onclick = () => {
+    const date = $('#date').value || today(), note = $('#note').value.trim();
+    if(ex){ Object.assign(ex, {date, rating, note}); } else r.logs.push({id:uid(), date, rating, note});
+    save(); toast('기록했어요 👍'); openDetail(id);
+  };
+  if(ex) $('#rm').onclick = () => { if(confirm('이 기록을 삭제할까요?')){ r.logs = r.logs.filter(l=>l.id!==logId); save(); openDetail(id); } };
+}
+
+/* ========== 시작 ========== */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0,0); });
+$('#fab').onclick = () => openForm();
+
+// 공유 메뉴로 들어온 경우 (?title=&text=&url=)
+(function(){
+  const p = new URLSearchParams(location.search);
+  const raw = [p.get('url'), p.get('text'), p.get('title')].filter(Boolean).join(' ');
+  if(raw){
+    const url = extractUrl(raw);
+    let title = (p.get('title') || p.get('text') || '').replace(URL_RE,'').trim();
+    if(title.length > 80) title = '';
+    history.replaceState(null, '', location.pathname);
+    render();
+    openForm(null, {url: url ? cleanUrl(url) : '', title});
+    return;
+  }
+  render();
+  // 백업을 오래 안 했으면 부드럽게 알려줌
+  const last = localStorage.getItem('recipebook.lastBackup');
+  if(db.recipes.length >= 5 && (!last || (new Date(today()) - new Date(last))/864e5 > 30)) setTimeout(()=>toast('설정에서 백업 파일을 받아두면 안전해요'), 1200);
+})();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
