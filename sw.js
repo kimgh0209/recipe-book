@@ -1,4 +1,4 @@
-const CACHE = 'recipebook-v1';
+const CACHE = 'recipebook-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -15,9 +15,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // 네트워크 우선, 실패하면 캐시 (앱 업데이트가 바로 반영되도록)
   e.respondWith(
-    fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
+    fetch(req.url, { cache: 'no-cache' }).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy));
+      }
       return res;
     }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
